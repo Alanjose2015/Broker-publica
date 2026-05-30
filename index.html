@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mercado de Microacciones — Escala Broker</title>
+    <style>
+        /* Reset y Estilos Base */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            background-color: #05050a;
+            color: #ffffff;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Encabezado */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            margin-top: 20px;
+        }
+
+        h1 {
+            background: linear-gradient(135deg, #ffffff 60%, #8da9ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #a1a1aa;
+            font-size: 1rem;
+            font-weight: 400;
+        }
+
+        /* Grid de Tarjetas */
+        .market-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            width: 100%;
+            max-width: 1100px;
+            padding-bottom: 40px;
+        }
+
+        /* Tarjeta de Negocio */
+        .stock-card {
+            background: linear-gradient(180deg, rgba(15, 15, 21, 0.8) 0%, rgba(5, 5, 10, 0.95) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 24px;
+            backdrop-filter: blur(12px);
+            transition: all 0.3s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stock-card:hover {
+            transform: translateY(-5px);
+            border-color: #0052ff;
+            box-shadow: 0 10px 30px rgba(0, 82, 255, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .stock-name {
+            font-weight: 700;
+            font-size: 1.25rem;
+            line-height: 1.2;
+            color: #ffffff;
+        }
+
+        .stock-sector {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #00f0ff;
+            background: rgba(0, 240, 255, 0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        .stock-location {
+            font-size: 0.85rem;
+            color: #71717a;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stock-price {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin: 10px 0;
+            line-height: 1;
+        }
+
+        .price-label {
+            font-size: 0.8rem;
+            font-weight: 400;
+            color: #71717a;
+            margin-left: 4px;
+        }
+
+        /* Barra de Progreso */
+        .progress-container {
+            margin-top: auto;
+        }
+
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #a1a1aa;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: #0f0f15;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0052ff, #00f0ff);
+            border-radius: 4px;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Botón */
+        .btn-buy {
+            width: 100%;
+            margin-top: 20px;
+            padding: 14px;
+            background: linear-gradient(135deg, #0052ff, #003bc2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-buy:hover {
+            background: linear-gradient(135deg, #0062ff, #0046e0);
+            box-shadow: 0 0 15px rgba(0, 82, 255, 0.3);
+            transform: scale(1.02);
+        }
+
+        /* Estados de carga y error */
+        .loading {
+            text-align: center;
+            color: #71717a;
+            font-size: 1.2rem;
+            margin-top: 60px;
+            grid-column: 1 / -1;
+        }
+
+        .error {
+            background: rgba(255, 68, 68, 0.1);
+            border: 1px solid rgba(255, 68, 68, 0.3);
+            color: #ff6b6b;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            max-width: 600px;
+            margin: 40px auto;
+            grid-column: 1 / -1;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #71717a;
+            padding: 40px;
+            grid-column: 1 / -1;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand-tag" style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 3px; color: #00f0ff; margin-bottom: 10px;">Escala Broker</div>
+        <h1>Mercado de Microacciones</h1>
+        <p class="subtitle">Invierte en el futuro de los negocios locales</p>
+    </header>
+
+    <div id="loading" class="loading">Cargando oportunidades de inversión...</div>
+    <div id="error" class="error" style="display: none;"></div>
+    
+    <div class="market-grid" id="marketContainer">
+        <!-- Las tarjetas se insertarán aquí -->
+    </div>
+
+    <script>
+        // Configuración
+        const DATA_URL = 'data.json'; // El archivo debe llamarse data.json para evitar conflictos
+        const WHATSAPP_NUMBER = "5493815727447";
+
+        // Función principal de carga
+        async function cargarMercado() {
+            const container = document.getElementById('marketContainer');
+            const loading = document.getElementById('loading');
+            const errorDiv = document.getElementById('error');
+
+            try {
+                const response = await fetch(DATA_URL);
+                
+                if (!response.ok) {
+                    throw new Error(`Error ${response.status}: No se encontró el archivo de datos. Asegúrate de que 'data.json' esté en la misma carpeta que 'index.html'.`);
+                }
+
+                const negocios = await response.json();
+                
+                // Ocultar loading
+                loading.style.display = 'none';
+
+                if (!Array.isArray(negocios) || negocios.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No hay negocios disponibles por el momento. ¡Prueba más tarde!</div>';
+                    return;
+                }
+
+                container.innerHTML = '';
+
+                negocios.forEach(negocio => {
+                    // Validar datos básicos
+                    if (!negocio.nombre || !negocio.precio) return;
+
+                    const porcentaje = Math.min((negocio.recaudado / negocio.objetivo) * 100, 100);
+                    const estadoColor = negocio.estado === 'Abierto' ? '#00f0ff' : '#71717a';
+                    const estadoTexto = negocio.estado || 'Abierto';
+
+                    const cardHTML = `
+                        <div class="stock-card">
+                            <div class="card-header">
+                                <span class="stock-name">${negocio.nombre}</span>
+                                <span class="stock-sector">${negocio.sector || 'General'}</span>
+                            </div>
+                            <div class="stock-location">
+                                📍 ${negocio.ubicacion || 'No especificado'}
+                            </div>
+                            
+                            <div class="stock-price">
+                                $${negocio.precio.toLocaleString('es-AR')}
+                                <span class="price-label">/acción</span>
+                            </div>
+
+                            <div class="progress-container">
+                                <div class="progress-labels">
+                                    <span>Recaudado: $${negocio.recaudado.toLocaleString('es-AR')}</span>
+                                    <span>Meta: $${negocio.objetivo.toLocaleString('es-AR')}</span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill" style="width: ${porcentaje}%"></div>
+                                </div>
+                                <div style="text-align: right; margin-top: 6px; font-size: 0.75rem; color: ${estadoColor}">
+                                    ${estadoTexto}
+                                </div>
+                            </div>
+
+                            <button class="btn-buy" onclick="iniciarCompra('${negocio.nombre.replace(/'/g, "\\'")}', ${negocio.precio})">
+                                Invertir Ahora
+                            </button>
+                        </div>
+                    `;
+                    container.innerHTML += cardHTML;
+                });
+
+            } catch (error) {
+                loading.style.display = 'none';
+                errorDiv.style.display = 'block';
+                errorDiv.innerHTML = `
+                    <strong>⚠️ No se pudo cargar el mercado</strong><br>
+                    ${error.message}<br><br>
+                    <small>Si estás probando localmente, asegúrate de usar un servidor (como Live Server en VS Code). En GitHub Pages, verifica que el archivo se llamé <code>data.json</code>.</small>
+                `;
+            }
+        }
+
+        // Función para enviar mensaje a WhatsApp
+        function iniciarCompra(nombre, precio) {
+            const mensaje = `Hola Escala Broker, me interesa invertir en *${nombre}* a $${precio.toLocaleString('es-AR')} por acción. ¿Cómo procedo?`;
+            const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(mensaje)}`;
+            window.open(url, '_blank');
+        }
+
+        // Iniciar carga
+        cargarMercado();
+    </script>
+</body>
+</html>
