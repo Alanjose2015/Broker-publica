@@ -1,0 +1,29 @@
+[
+  {
+    "nombre": "Cafetería Martínez",
+    "sector": "Gastronomía",
+    "precio": 2500,
+    "recaudado": 350000,
+    "objetivo": 500000,
+    "ubicacion": "San Miguel de Tucumán",
+    "estado": "Abierto"
+  },
+  {
+    "nombre": "Taller El Rayo",
+    "sector": "Servicios",
+    "precio": 3000,
+    "recaudado": 150000,
+    "objetivo": 600000,
+    "ubicacion": "Yerba Buena",
+    "estado": "Abierto"
+  },
+  {
+    "nombre": "Moda Urbana",
+    "sector": "Comercio",
+    "precio": 1800,
+    "recaudado": 90000,
+    "objetivo": 300000,
+    "ubicacion": "San Javier",
+    "estado": "Cerrado"
+  }
+]
